@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado 35 – PMBA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f2f2;margin:0}
+header{background:#111;color:#fff;padding:15px;text-align:center}
+.container{max-width:1000px;margin:auto;background:#fff;padding:20px}
+.question{margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #ddd}
+label{display:block;margin:6px 0;cursor:pointer}
+button{padding:12px 20px;font-size:16px;margin:10px 0;cursor:pointer}
+.timer{position:fixed;top:10px;right:10px;background:#000;color:#fff;
+padding:10px;border-radius:5px;font-weight:bold}
+.correct{color:green}
+.wrong{color:red}
+.menu{text-align:center;margin-bottom:20px}
+.menu button{margin:5px}
+.hidden{display:none}
+.progress{margin:10px 0;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Simulado 35 – PMBA</h1>
+<p>Modo prova e modo treino por matéria</p>
+</header>
+
+<div class="timer hidden" id="timer">04:30:00</div>
+
+<div class="container">
+
+<div class="menu">
+<button onclick="iniciarProva()">📝 Prova Completa</button>
+<button onclick="iniciarTreino()">🎯 Treino por Matéria</button>
+</div>
+
+<div id="quiz"></div>
+
+<button id="finalizarBtn" class="hidden" onclick="finalizar()">FINALIZAR</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<script>
+// ⏱️ CRONÔMETRO (4h30)
+let tempo, intervalo;
+function iniciarTimer(){
+  tempo = 4*60*60 + 30*60;
+  document.getElementById("timer").classList.remove("hidden");
+  intervalo = setInterval(()=>{
+    if(tempo<=0){finalizar();clearInterval(intervalo);}
+    tempo--;
+    let h=String(Math.floor(tempo/3600)).padStart(2,'0');
+    let m=String(Math.floor((tempo%3600)/60)).padStart(2,'0');
+    let s=String(tempo%60).padStart(2,'0');
+    document.getElementById("timer").innerText=`${h}:${m}:${s}`;
+  },1000);
+}
+
+// 📚 QUESTÕES (estrutura pronta para TODAS as 80)
+const questoes = [
+  {num:1,mat:"Português",q:"Discurso indireto livre ocorre em:",a:{A:"Vinte anos de casados...",B:"Mas eles parecem...",C:"Na festa dos 34 anos...",D:"Nair deixou no ar...",E:"Declarou que não trocava..."},c:"E"},
+  {num:2,mat:"Português",q:"Expressão em sentido figurado:",a:{A:"deixou no ar",B:"vinte anos",C:"discurso",D:"elogiar",E:"andar"},c:"A"}
+
+  // 🔴 AQUI entram TODAS as outras até a 80
+];
+
+// 🧠 GERAR QUESTÕES
+function render(lista){
+  const quiz=document.getElementById("quiz");
+  quiz.innerHTML="";
+  lista.forEach((q,i)=>{
+    let div=document.createElement("div");
+    div.className="question";
+    div.innerHTML=`<p><strong>${q.num}. (${q.mat})</strong> ${q.q}</p>`;
+    for(let l in q.a){
+      div.innerHTML+=`<label><input type="radio" name="q${q.num}" value="${l}"> ${l}) ${q.a[l]}</label>`;
+    }
+    quiz.appendChild(div);
+  });
+  document.getElementById("finalizarBtn").classList.remove("hidden");
+}
+
+// 📝 MODOS
+function iniciarProva(){
+  document.querySelector(".menu").classList.add("hidden");
+  iniciarTimer();
+  render(questoes);
+}
+
+function iniciarTreino(){
+  document.querySelector(".menu").classList.add("hidden");
+  const materia = prompt("Digite a matéria (ex: Português, Matemática):");
+  const filtradas = questoes.filter(q=>q.mat.toLowerCase()==materia.toLowerCase());
+  if(filtradas.length==0){
+    alert("Matéria não encontrada.");
+    location.reload();
+    return;
+  }
+  render(filtradas);
+}
+
+// ✅ CORREÇÃO
+function finalizar(){
+  clearInterval(intervalo);
+  let acertos=0;
+  let html="<h2>Resultado</h2>";
+  questoes.forEach(q=>{
+    let m=document.querySelector(`input[name="q${q.num}"]:checked`);
+    if(m && m.value===q.c) acertos++;
+    html+=`<p>${q.num}. (${q.mat})<br>Sua: ${m?m.value:"-"} | Correta: <span class="correct">${q.c}</span></p>`;
+  });
+  html=`<h2>Nota final: ${acertos}/${questoes.length}</h2>`+html;
+  document.getElementById("resultado").innerHTML=html;
+}
+</script>
+
+</body>
+</html>
